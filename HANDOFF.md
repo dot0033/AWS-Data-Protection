@@ -33,6 +33,12 @@
 - Use ACM / TLS and Secrets Manager. Secrets Manager secrets can be encrypted with `alias/dp-lab-confidential`.
 - Week 4: add the Macie service-linked role to the allowed principals of the restricted bucket policy, and give Macie `kms:Decrypt` on the restricted key, otherwise Macie cannot scan it.
 
+## Week 3 follow-up (2026-12-04)
+
+- Local TLS exercise now defaults to reserved hostname `api.week3.test`; it generates a short-lived self-signed certificate outside Git. This is a local simulation and does not replace a public ACM certificate.
+- `week-3-transit-secrets/scripts/07-simulate-vpn-ipsec.py` provides eight deterministic routing/negotiation scenarios. It is not a cryptographic IPsec implementation or live tunnel.
+- Public ACM issuance still needs a user-owned domain and DNS validation. The real Site-to-Site VPN stack still needs a real remote gateway and VPC details. No AWS resources were created for this follow-up.
+
 ## Known issues and decisions
 
 - SSE-S3 (AES256) was used in Week 1 on purpose and upgraded to SSE-KMS in Week 2.

@@ -27,9 +27,10 @@ The project distinguishes verified lab results from conceptual designs and servi
 | FastAPI API security | Implemented and tested locally | Five automated tests passed |
 | API health endpoint | Tested | `GET /health` |
 | Protected API endpoint | Tested | `GET /protected`, including valid, invalid, and missing-token scenarios |
-| Local TLS certificate | Implemented and tested | Self-signed certificate inspected and certificate/public-key match verified |
-| AWS Certificate Manager | Deployment script prepared | Public certificate request awaits a domain the user controls and DNS validation |
+| Local TLS certificate | Implemented and tested | Self-signed certificate for reserved `api.week3.test` hostname; certificate/public-key match verified |
+| AWS Certificate Manager | Deployment script and certificate inventory prepared | Public ACM issuance awaits a registered domain under the user's control; local simulation uses `api.week3.test` |
 | VPN/IPsec | CloudFormation lab prepared | Deployment awaits a VPC and an actual remote VPN endpoint; no live tunnel is claimed |
+| VPN/IPsec scenario simulation | Implemented locally | Eight deterministic routing/negotiation scenarios; no cryptographic tunnel or AWS resources |
 | Secrets management | Implemented and documented within lab scope | Parameter Store demonstration and production recommendations documented; automatic rotation is not claimed |
 | Service-to-service communication | Architecture documented | Security boundaries and recommended controls described |
 | Automated test evidence | Recorded | Latest local API run: 5 passed, 0 failed, 1 warning |
@@ -131,7 +132,7 @@ To repeat the Parameter Store exercise, run `bash week-3-transit-secrets/scripts
 
 The SSM script creates or overwrites `/week3/dev/app-name` and `/week3/dev/demo-secret` in `eu-central-1`; it never prints parameter values. To remove only those two demo parameters, run `bash week-3-transit-secrets/scripts/99-cleanup.sh` and type its confirmation phrase. Review the scripts before running them in another account or region.
 
-ACM public certificate issuance requires a domain you control and DNS validation. A live Site-to-Site VPN requires an actual remote gateway and network, and incurs ongoing charges. Repeatable deployment files are prepared below; no cloud resources are created until the prerequisites are supplied.
+ACM public certificate issuance requires a registered domain you control and DNS validation. Since no domain is owned for this lab, the local TLS simulation uses reserved hostname `api.week3.test`; it is not a public domain and cannot receive a public ACM certificate. A live Site-to-Site VPN requires an actual remote gateway and network, and incurs ongoing charges. Repeatable deployment files are prepared below; no cloud resources are created until the prerequisites are supplied.
 
 ### ACM certificate request
 
@@ -140,6 +141,8 @@ After setting `DOMAIN_NAME` to a domain you control and configuring AWS CLI cred
 ### Site-to-Site VPN
 
 Review `week-3-transit-secrets/templates/site-to-site-vpn.json` and `docs/vpn-ipsec.md`. With a real remote gateway, existing VPC and route table IDs, set `VPC_ID`, `CUSTOMER_GATEWAY_IP`, `REMOTE_NETWORK_CIDR`, and `ROUTE_TABLE_IDS`, then run `05-deploy-site-to-site-vpn.sh`. The deployment asks for a confirmation phrase because it creates a resource with hourly charges. Delete it with `06-delete-site-to-site-vpn.sh` when finished.
+
+To run the no-cost scenario simulation, use `python3 week-3-transit-secrets/scripts/07-simulate-vpn-ipsec.py` from the repository root. It models routing and negotiation outcomes only; it does not create a cryptographic tunnel or AWS resources. Recorded output: `evidence/vpn-ipsec/simulation-output.txt`. See `docs/vpn-ipsec.md` for its scope.
 
 ## Project Structure
 
@@ -158,7 +161,8 @@ week-3-transit-secrets/
 ├── evidence/
 │   ├── api/
 │   ├── aws/
-│   └── tls/
+│   ├── tls/
+│   └── vpn-ipsec/
 ├── src/
 │   └── api.py
 ├── tests/
@@ -171,6 +175,7 @@ week-3-transit-secrets/
 │   ├── 04-delete-acm-certificate.sh
 │   ├── 05-deploy-site-to-site-vpn.sh
 │   ├── 06-delete-site-to-site-vpn.sh
+│   ├── 07-simulate-vpn-ipsec.py
 │   └── 99-cleanup.sh
 ├── templates/
 │   └── site-to-site-vpn.json

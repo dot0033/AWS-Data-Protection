@@ -80,3 +80,12 @@
 - Tunnel configuration is stored outside Git with restrictive permissions; it contains authentication material and must be protected.
 - AWS CLI authentication was attempted with `aws login --remote`. The authorization code did not reach the CLI process, so credentials remain unavailable and no AWS resource was deployed.
 - User reports they have no domain and no remote VPN device/network. ACM issuance and an operational Site-to-Site tunnel therefore remain pending those prerequisites. A simulated customer gateway would need separate cost approval because the VPN and compute resources are billed.
+
+## Session 9 — Local TLS and VPN/IPsec Simulation
+
+- Review date: 4 December 2026.
+- Selected reserved hostname `api.week3.test` for local TLS demonstration; no public domain was purchased. ACM public issuance remains pending a domain under user control and DNS validation.
+- Updated the local certificate script to generate a short-lived cert with SANs for `api.week3.test`, `localhost`, and `127.0.0.1`; verified the SANs and matching public/private key pair.
+- Added a no-cost, deterministic VPN/IPsec routing and negotiation tabletop simulation covering 8 expected success/failure outcomes. It explicitly does not implement IKE/IPsec cryptography, exchange packets, or create a live tunnel.
+- Simulation result: 8/8 scenarios matched expected behavior. Shell syntax and `git diff --check` passed.
+- Python API tests could not be rerun in this workspace because `pytest` is not installed; the previously recorded result remains 5 passed. No AWS resources were created.

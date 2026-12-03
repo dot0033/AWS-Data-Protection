@@ -1,0 +1,11 @@
+PASS | healthy bidirectional path | ALLOWED: routed through the simulated IPsec tunnel (logical model)
+PASS | bad pre-shared key | BLOCKED: peer authentication failed
+PASS | proposal mismatch | BLOCKED: no matching IKE/IPsec proposal
+PASS | tunnel down | BLOCKED: tunnel is down
+PASS | route missing | BLOCKED: remote route is missing
+PASS | security group denied | BLOCKED: destination security group denied the flow
+PASS | overlapping CIDRs | BLOCKED: overlapping network ranges; routing is ambiguous
+PASS | outside configured ranges | BLOCKED: source and destination are outside the configured networks
+
+8/8 scenarios matched expected behavior.
+Simulation only: no IKE/IPsec packets, encryption, AWS resources, or live tunnel were created.

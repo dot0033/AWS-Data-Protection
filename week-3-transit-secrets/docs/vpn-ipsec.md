@@ -72,3 +72,9 @@ The optional CloudFormation template `templates/site-to-site-vpn.json` creates a
 The script saves the generated customer-gateway configuration, including tunnel authentication material, outside the repository with file mode `600`. Treat it as a secret. The remote gateway must be configured separately; a newly created AWS connection does not mean the tunnels are UP. Use `scripts/06-delete-site-to-site-vpn.sh` to delete the CloudFormation stack and release its VPN resources after the lab.
 
 The VPN has an hourly connection charge while provisioned, plus data-transfer and public IPv4 charges. AWS lists current rates and regional examples on the [Site-to-Site VPN pricing page](https://aws.amazon.com/vpn/pricing/). A budget alert sends a notification; it is not a spending cap.
+
+## 8. No-cost Scenario Simulation
+
+Run `python3 week-3-transit-secrets/scripts/07-simulate-vpn-ipsec.py` from the repository root. The deterministic tabletop model uses a sample VPC (`10.20.0.0/16`) and remote network (`192.168.50.0/24`) and exercises a healthy path, bad PSK, proposal mismatch, tunnel-down state, missing route, security-group denial, overlapping CIDRs, and out-of-scope traffic. It should report 8/8 expected outcomes.
+
+This is a routing and control-flow simulation. It does not implement cryptography or IKE/IPsec, exchange packets, provision AWS resources, or demonstrate a live encrypted tunnel. A packet-level lab needs two Linux gateways with strongSwan in an isolated environment that supports privileged networking; traffic can then be inspected on the outside and inside interfaces.
