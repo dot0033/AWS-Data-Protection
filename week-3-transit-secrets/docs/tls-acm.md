@@ -24,6 +24,8 @@ The certificate's recorded validity interval was:
 - Not before: 21 October 2026, 13:25:08 GMT
 - Not after: 23 October 2026, 13:25:08 GMT
 
+That recorded certificate is expired. Regenerate a fresh short-lived local certificate with `scripts/02-local-tls.sh` before using the TLS evidence in a live demonstration; the script stores the key outside the repository with restrictive file permissions.
+
 The certificate and its private key were created in `/tmp/week3-tls-lab`.
 
 ## 3. Public-Key Matching Test
