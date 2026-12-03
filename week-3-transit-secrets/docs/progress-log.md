@@ -62,3 +62,12 @@
 - Warning: `StarletteDeprecationWarning` related to `httpx` and `starlette.testclient`; tests passed despite the warning.
 - Scope: Local API tests only; AWS deployment remains unconfirmed.
 - Git status: `.gitignore`, current test evidence, and documentation updates were prepared for staging and review; no commit or push performed.
+
+## Session 7 — Repository Review and Reproducibility
+
+- Review date: 4 December 2026.
+- Reproduced the API tests from the Week 3 directory: 5 passed, 0 failed, 1 Starlette/httpx deprecation warning.
+- Added repeatable scripts for the harmless Parameter Store demonstration, local TLS certificate generation and verification, and confirmed cleanup of only the two named demo parameters.
+- Verified all shell scripts parse and the generated TLS certificate has the expected localhost SAN and matching private key.
+- AWS lab was not run: AWS CLI credentials are not configured in this environment. ACM issuance and VPN deployment remain documented designs because they need a controlled domain and network endpoints, respectively.
+- No AWS resources were created. No commit or push performed.

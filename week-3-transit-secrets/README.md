@@ -105,6 +105,34 @@ See:
 - Clearly distinguish local demonstrations from deployed cloud infrastructure.
 - Treat the included API token and parameter values as demonstration data only.
 
+## Reproduce the local and AWS labs
+
+Run from the repository root. The AWS script requires configured AWS CLI credentials and permission to write the two named SSM parameters. It uses harmless demo values only; it does not create Secrets Manager secrets, VPNs, ACM certificates, or other paid infrastructure.
+
+Run the API tests from the Week 3 directory so the `src` package resolves:
+
+```bash
+cd week-3-transit-secrets
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -q tests
+```
+
+For Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
+
+From the repository root, run the local TLS exercise:
+
+```bash
+bash week-3-transit-secrets/scripts/02-local-tls.sh
+```
+
+To repeat the Parameter Store exercise, run `bash week-3-transit-secrets/scripts/01-parameter-store.sh`.
+
+The SSM script creates or overwrites `/week3/dev/app-name` and `/week3/dev/demo-secret` in `eu-central-1`; it never prints parameter values. To remove only those two demo parameters, run `bash week-3-transit-secrets/scripts/99-cleanup.sh` and type its confirmation phrase. Review the scripts before running them in another account or region.
+
+ACM public certificate issuance requires a domain you control and domain validation. A real Site-to-Site VPN requires network endpoints and incurs ongoing charges. Those infrastructure deployments remain design-only; the documentation records their prerequisites and security controls.
+
 ## Project Structure
 
 ```text
@@ -127,6 +155,11 @@ week-3-transit-secrets/
 │   └── api.py
 ├── tests/
 │   └── test_api.py
+├── scripts/
+│   ├── 00-env.sh
+│   ├── 01-parameter-store.sh
+│   ├── 02-local-tls.sh
+│   └── 99-cleanup.sh
 └── requirements.txt
 ```
 
