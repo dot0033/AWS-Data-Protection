@@ -1,0 +1,92 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Week 3 static-routing AWS Site-to-Site IPsec VPN lab. Creates billable VPN resources; deploy only after reviewing costs and confirming the remote VPN endpoint.",
+  "Parameters": {
+    "VpcId": {
+      "Type": "AWS::EC2::VPC::Id",
+      "Description": "Existing VPC to attach the virtual private gateway to. The VPC must not already have a virtual private gateway attached."
+    },
+    "CustomerGatewayIp": {
+      "Type": "String",
+      "AllowedPattern": "^(?:[0-9]{1,3}\\.){3}[0-9]{1,3}$",
+      "Description": "Internet-routable public IPv4 address of the actual remote VPN device."
+    },
+    "RemoteNetworkCidr": {
+      "Type": "String",
+      "AllowedPattern": "^(?:[0-9]{1,3}\\.){3}[0-9]{1,3}/(?:[0-9]|[12][0-9]|3[0-2])$",
+      "Description": "Non-overlapping CIDR reachable behind the remote VPN device."
+    },
+    "RouteTableIds": {
+      "Type": "CommaDelimitedList",
+      "Description": "VPC route table IDs that should learn the remote CIDR through the VPN gateway."
+    }
+  },
+  "Resources": {
+    "VirtualPrivateGateway": {
+      "Type": "AWS::EC2::VPNGateway",
+      "Properties": {
+        "Type": "ipsec.1",
+        "Tags": [
+          { "Key": "Name", "Value": "dp-week3-vpn-gateway" },
+          { "Key": "Project", "Value": "aws-data-protection" },
+          { "Key": "Week", "Value": "3" }
+        ]
+      }
+    },
+    "GatewayAttachment": {
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+      "Properties": {
+        "VpcId": { "Ref": "VpcId" },
+        "VpnGatewayId": { "Ref": "VirtualPrivateGateway" }
+      }
+    },
+    "CustomerGateway": {
+      "Type": "AWS::EC2::CustomerGateway",
+      "Properties": {
+        "Type": "ipsec.1",
+        "BgpAsn": 65000,
+        "IpAddress": { "Ref": "CustomerGatewayIp" },
+        "Tags": [
+          { "Key": "Name", "Value": "dp-week3-customer-gateway" },
+          { "Key": "Project", "Value": "aws-data-protection" },
+          { "Key": "Week", "Value": "3" }
+        ]
+      }
+    },
+    "VpnConnection": {
+      "Type": "AWS::EC2::VPNConnection",
+      "DependsOn": "GatewayAttachment",
+      "Properties": {
+        "Type": "ipsec.1",
+        "CustomerGatewayId": { "Ref": "CustomerGateway" },
+        "VpnGatewayId": { "Ref": "VirtualPrivateGateway" },
+        "StaticRoutesOnly": true,
+        "Tags": [
+          { "Key": "Name", "Value": "dp-week3-site-to-site-vpn" },
+          { "Key": "Project", "Value": "aws-data-protection" },
+          { "Key": "Week", "Value": "3" }
+        ]
+      }
+    },
+    "RemoteStaticRoute": {
+      "Type": "AWS::EC2::VPNConnectionRoute",
+      "Properties": {
+        "DestinationCidrBlock": { "Ref": "RemoteNetworkCidr" },
+        "VpnConnectionId": { "Ref": "VpnConnection" }
+      }
+    },
+    "RoutePropagation": {
+      "Type": "AWS::EC2::VPNGatewayRoutePropagation",
+      "DependsOn": "GatewayAttachment",
+      "Properties": {
+        "RouteTableIds": { "Ref": "RouteTableIds" },
+        "VpnGatewayId": { "Ref": "VirtualPrivateGateway" }
+      }
+    }
+  },
+  "Outputs": {
+    "VpnGatewayId": { "Value": { "Ref": "VirtualPrivateGateway" } },
+    "CustomerGatewayId": { "Value": { "Ref": "CustomerGateway" } },
+    "VpnConnectionId": { "Value": { "Ref": "VpnConnection" } }
+  }
+}

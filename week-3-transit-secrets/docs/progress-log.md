@@ -71,3 +71,12 @@
 - Verified all shell scripts parse and the generated TLS certificate has the expected localhost SAN and matching private key.
 - AWS lab was not run: AWS CLI credentials are not configured in this environment. ACM issuance and VPN deployment remain documented designs because they need a controlled domain and network endpoints, respectively.
 - No AWS resources were created. No commit or push performed.
+
+## Session 8 — ACM and VPN Deployment Preparation
+
+- Review date: 4 December 2026.
+- Added an ACM public-certificate request script with DNS-validation record output and a confirmation-protected cleanup script.
+- Added a static-routing Site-to-Site VPN CloudFormation template, preflight checks for an existing VGW, VPC CIDR overlap and route table ownership, and a confirmation-protected deploy/delete workflow.
+- Tunnel configuration is stored outside Git with restrictive permissions; it contains authentication material and must be protected.
+- AWS CLI authentication was attempted with `aws login --remote`. The authorization code did not reach the CLI process, so credentials remain unavailable and no AWS resource was deployed.
+- User reports they have no domain and no remote VPN device/network. ACM issuance and an operational Site-to-Site tunnel therefore remain pending those prerequisites. A simulated customer gateway would need separate cost approval because the VPN and compute resources are billed.

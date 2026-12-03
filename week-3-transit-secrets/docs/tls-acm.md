@@ -64,7 +64,17 @@ A production certificate workflow should include:
 4. Monitoring certificate status and renewal.
 5. Protecting any separately managed private keys.
 
-## 6. Evidence
+## 6. Repeatable AWS Lab
+
+`scripts/03-request-acm-certificate.sh` requests a public DNS-validated certificate in the configured region and displays the CNAME record that proves domain control. Add that record at the domain's authoritative DNS provider, leave it in place for automatic renewal, and check the certificate status with:
+
+```bash
+aws acm describe-certificate --certificate-arn "$CERTIFICATE_ARN" --region eu-central-1
+```
+
+The script does not buy a domain, edit DNS, or attach the certificate to an endpoint. Public ACM certificates are free when used with ACM-integrated services; domain registration and the service that uses the certificate can have separate charges. Review the [ACM pricing FAQ](https://aws.amazon.com/certificate-manager/faqs/).
+
+## 7. Evidence
 
 Expected evidence files:
 
@@ -73,6 +83,6 @@ Expected evidence files:
 
 Evidence file paths are listed above. Confirm the screenshot contents before final submission.
 
-## 7. Scope Limitations
+## 8. Scope Limitations
 
 This project performed a local certificate-generation and public-key-matching demonstration. It does not claim that a public ACM certificate was issued, a public domain was configured, or a production TLS endpoint was deployed.

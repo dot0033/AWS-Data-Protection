@@ -58,3 +58,17 @@ Additional controls should include least-privilege security group rules, network
 This project documents the architecture and security considerations only. No AWS VPN gateway, customer gateway resource, or VPN tunnel is claimed as deployed.
 
 Before implementing a real VPN, review the current AWS pricing, account credits, network requirements, and cleanup procedure.
+
+## 7. Repeatable AWS Lab
+
+The optional CloudFormation template `templates/site-to-site-vpn.json` creates a virtual private gateway, attaches it to one existing VPC, creates a customer gateway and a static-routing VPN connection, and propagates the remote CIDR into the selected VPC route tables. Run `scripts/05-deploy-site-to-site-vpn.sh` only after supplying:
+
+- An existing VPC that has no attached virtual private gateway.
+- The remote device's globally routable public IPv4 address.
+- A non-overlapping remote network CIDR.
+- Route table IDs belonging to that VPC.
+- The remote device's configuration matching the two AWS tunnels.
+
+The script saves the generated customer-gateway configuration, including tunnel authentication material, outside the repository with file mode `600`. Treat it as a secret. The remote gateway must be configured separately; a newly created AWS connection does not mean the tunnels are UP. Use `scripts/06-delete-site-to-site-vpn.sh` to delete the CloudFormation stack and release its VPN resources after the lab.
+
+The VPN has an hourly connection charge while provisioned, plus data-transfer and public IPv4 charges. AWS lists current rates and regional examples on the [Site-to-Site VPN pricing page](https://aws.amazon.com/vpn/pricing/). A budget alert sends a notification; it is not a spending cap.

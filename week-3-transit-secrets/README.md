@@ -4,7 +4,7 @@
 
 **Project status: Completed within the documented lab scope.**
 
-This project demonstrates practical cloud-security concepts through AWS Systems Manager Parameter Store, a locally tested FastAPI application, a local TLS certificate exercise, and security architecture documentation.
+This project demonstrates practical cloud-security concepts through AWS Systems Manager Parameter Store, a locally tested FastAPI application, a local TLS certificate exercise, and security architecture documentation. Optional scripts and a CloudFormation template now make ACM and Site-to-Site VPN setup repeatable when the required domain and remote network endpoint are available.
 
 The project distinguishes verified lab results from conceptual designs and services that were not deployed.
 
@@ -28,8 +28,8 @@ The project distinguishes verified lab results from conceptual designs and servi
 | API health endpoint | Tested | `GET /health` |
 | Protected API endpoint | Tested | `GET /protected`, including valid, invalid, and missing-token scenarios |
 | Local TLS certificate | Implemented and tested | Self-signed certificate inspected and certificate/public-key match verified |
-| AWS Certificate Manager | Concepts documented | Public ACM certificate deployment is not claimed |
-| VPN/IPsec | Architecture documented | No live VPN tunnel is claimed |
+| AWS Certificate Manager | Deployment script prepared | Public certificate request awaits a domain the user controls and DNS validation |
+| VPN/IPsec | CloudFormation lab prepared | Deployment awaits a VPC and an actual remote VPN endpoint; no live tunnel is claimed |
 | Secrets management | Implemented and documented within lab scope | Parameter Store demonstration and production recommendations documented; automatic rotation is not claimed |
 | Service-to-service communication | Architecture documented | Security boundaries and recommended controls described |
 | Automated test evidence | Recorded | Latest local API run: 5 passed, 0 failed, 1 warning |
@@ -131,7 +131,15 @@ To repeat the Parameter Store exercise, run `bash week-3-transit-secrets/scripts
 
 The SSM script creates or overwrites `/week3/dev/app-name` and `/week3/dev/demo-secret` in `eu-central-1`; it never prints parameter values. To remove only those two demo parameters, run `bash week-3-transit-secrets/scripts/99-cleanup.sh` and type its confirmation phrase. Review the scripts before running them in another account or region.
 
-ACM public certificate issuance requires a domain you control and domain validation. A real Site-to-Site VPN requires network endpoints and incurs ongoing charges. Those infrastructure deployments remain design-only; the documentation records their prerequisites and security controls.
+ACM public certificate issuance requires a domain you control and DNS validation. A live Site-to-Site VPN requires an actual remote gateway and network, and incurs ongoing charges. Repeatable deployment files are prepared below; no cloud resources are created until the prerequisites are supplied.
+
+### ACM certificate request
+
+After setting `DOMAIN_NAME` to a domain you control and configuring AWS CLI credentials, run `bash week-3-transit-secrets/scripts/03-request-acm-certificate.sh`. Add the returned CNAME at the authoritative DNS provider; use `04-delete-acm-certificate.sh` for cleanup.
+
+### Site-to-Site VPN
+
+Review `week-3-transit-secrets/templates/site-to-site-vpn.json` and `docs/vpn-ipsec.md`. With a real remote gateway, existing VPC and route table IDs, set `VPC_ID`, `CUSTOMER_GATEWAY_IP`, `REMOTE_NETWORK_CIDR`, and `ROUTE_TABLE_IDS`, then run `05-deploy-site-to-site-vpn.sh`. The deployment asks for a confirmation phrase because it creates a resource with hourly charges. Delete it with `06-delete-site-to-site-vpn.sh` when finished.
 
 ## Project Structure
 
@@ -159,7 +167,13 @@ week-3-transit-secrets/
 │   ├── 00-env.sh
 │   ├── 01-parameter-store.sh
 │   ├── 02-local-tls.sh
+│   ├── 03-request-acm-certificate.sh
+│   ├── 04-delete-acm-certificate.sh
+│   ├── 05-deploy-site-to-site-vpn.sh
+│   ├── 06-delete-site-to-site-vpn.sh
 │   └── 99-cleanup.sh
+├── templates/
+│   └── site-to-site-vpn.json
 └── requirements.txt
 ```
 
