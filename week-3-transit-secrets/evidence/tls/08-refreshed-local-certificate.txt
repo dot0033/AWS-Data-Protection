@@ -1,0 +1,22 @@
+Refreshed Local TLS Certificate Evidence
+Generated: 2026-12-04 21:34:55 UTC
+Purpose: Local demonstration only
+
+Subject: CN=api.week3.test
+Issuer: CN=api.week3.test (self-signed)
+Key: RSA 2048 bits
+Validity: 2026-12-04 21:34:55 UTC through 2026-12-06 21:34:55 UTC
+Subject Alternative Names:
+- DNS:api.week3.test
+- DNS:localhost
+- IP:127.0.0.1
+
+Certificate SHA-256 fingerprint:
+CC:68:28:56:77:54:8E:41:3A:5B:FD:2F:0C:E0:42:C0:99:23:D7:2C:EC:54:06:F8:46:23:4F:29:A2:39:70:4A
+
+SHA-256 hash of the public key extracted from the certificate and derived from the private key:
+158ac83ae56cfb2f5c10209469bebbb0b97d442f61a56da3b922ca3bc9063800
+
+The public-key hashes matched. This confirms that the certificate and private key form a pair. It does not establish public trust or prove that a live TLS connection was tested.
+
+The certificate is self-signed and is not an ACM certificate. The private key is intentionally not included in this repository; it remains at /tmp/week3-tls-lab/server.key with file mode 600. The public certificate PEM is stored beside this report.

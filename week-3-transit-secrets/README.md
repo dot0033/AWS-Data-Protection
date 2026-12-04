@@ -27,7 +27,7 @@ The project distinguishes verified lab results from conceptual designs and servi
 | FastAPI API security | Implemented and tested locally | Five automated tests passed |
 | API health endpoint | Tested | `GET /health` |
 | Protected API endpoint | Tested | `GET /protected`, including valid, invalid, and missing-token scenarios |
-| Local TLS certificate | Implemented and tested | Self-signed certificate inspected and certificate/public-key match verified |
+| Local TLS certificate | Implemented and tested | Refreshed self-signed RSA 2048 certificate for local use; SAN and certificate/public-key match verified; valid through 6 December 2026 UTC |
 | AWS Certificate Manager | Concepts documented | Public ACM certificate deployment is not claimed |
 | VPN/IPsec | Architecture documented | No live VPN tunnel is claimed |
 | Secrets management | Implemented and documented within lab scope | Parameter Store demonstration and production recommendations documented; automatic rotation is not claimed |
@@ -70,18 +70,20 @@ See `docs/secrets-management.md` and the relevant files in `evidence/aws/`.
 
 The local TLS exercise used a self-signed certificate generated with OpenSSL.
 
-- Certificate subject and issuer: `localhost`
+- Refreshed certificate subject and issuer: `api.week3.test` (self-signed)
 - Key type: RSA
 - Key size: 2048 bits
-- Subject Alternative Names: `localhost` and `127.0.0.1`
+- Subject Alternative Names: `api.week3.test`, `localhost`, and `127.0.0.1`
 - Certificate and corresponding public-key match: verified in the recorded lab
 - Certificate type: local self-signed certificate, not a publicly trusted ACM certificate
 
-The certificate was short-lived and intended for demonstration purposes. Its current validity should be checked before reuse.
+The refreshed certificate was generated on 4 December 2026 and expires on 6 December 2026 at 21:34:55 UTC. It is for local demonstration only; regenerate it before later use. It is not publicly trusted and is not an ACM certificate.
 
 Evidence:
 - `evidence/tls/06-local-certificate.png`
 - `evidence/tls/07-certificate-key-match.png`
+- `evidence/tls/08-refreshed-local-certificate.pem` (public certificate only)
+- `evidence/tls/08-refreshed-local-certificate.txt`
 
 ## VPN/IPsec and Secure Service Communication
 
@@ -105,34 +107,6 @@ See:
 - Clearly distinguish local demonstrations from deployed cloud infrastructure.
 - Treat the included API token and parameter values as demonstration data only.
 
-## Reproduce the local and AWS labs
-
-Run from the repository root. The AWS script requires configured AWS CLI credentials and permission to write the two named SSM parameters. It uses harmless demo values only; it does not create Secrets Manager secrets, VPNs, ACM certificates, or other paid infrastructure.
-
-Run the API tests from the Week 3 directory so the `src` package resolves:
-
-```bash
-cd week-3-transit-secrets
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pytest -q tests
-```
-
-For Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
-
-From the repository root, run the local TLS exercise:
-
-```bash
-bash week-3-transit-secrets/scripts/02-local-tls.sh
-```
-
-To repeat the Parameter Store exercise, run `bash week-3-transit-secrets/scripts/01-parameter-store.sh`.
-
-The SSM script creates or overwrites `/week3/dev/app-name` and `/week3/dev/demo-secret` in `eu-central-1`; it never prints parameter values. To remove only those two demo parameters, run `bash week-3-transit-secrets/scripts/99-cleanup.sh` and type its confirmation phrase. Review the scripts before running them in another account or region.
-
-ACM public certificate issuance requires a domain you control and domain validation. A real Site-to-Site VPN requires network endpoints and incurs ongoing charges. Those infrastructure deployments remain design-only; the documentation records their prerequisites and security controls.
-
 ## Project Structure
 
 ```text
@@ -155,11 +129,6 @@ week-3-transit-secrets/
 │   └── api.py
 ├── tests/
 │   └── test_api.py
-├── scripts/
-│   ├── 00-env.sh
-│   ├── 01-parameter-store.sh
-│   ├── 02-local-tls.sh
-│   └── 99-cleanup.sh
 └── requirements.txt
 ```
 

@@ -2,16 +2,18 @@
 
 | Test ID | Test | Expected Result | Actual Result | Status |
 |---|---|---|---|---|
-| TLS-01 | Inspect local TLS certificate | Certificate details are displayed | Subject and issuer are localhost; validity dates displayed | PASS |
-| TLS-02 | Compare public-key hashes | Hashes match | Both SHA-256 hashes match | PASS |
+| TLS-01 | Inspect refreshed local TLS certificate | Certificate details are displayed | Self-signed `api.week3.test`; RSA 2048; SAN includes `api.week3.test`, `localhost`, and `127.0.0.1` | PASS |
+| TLS-02 | Compare public-key hashes | Hashes match | Certificate and private-key-derived public-key SHA-256 hashes matched | PASS |
 
 ### Notes
 
-- Generated a local self-signed RSA 2048-bit certificate using OpenSSL.
-- The certificate includes localhost and 127.0.0.1 subject alternative names.
-- The certificate is valid for two days for demonstration purposes.
-- The certificate is not a publicly trusted ACM certificate.
-- The private key is stored outside the project directory.
+- Refreshed with OpenSSL on 4 December 2026 for a local demonstration.
+- Validity: 4 December 2026 21:34:55 UTC through 6 December 2026 21:34:55 UTC.
+- The certificate is self-signed, not publicly trusted, and not issued by ACM.
+- This matching test does not prove that a live TLS connection was tested.
+- The public certificate and verification details are in `evidence/tls/08-refreshed-local-certificate.pem` and `.txt`.
+- The private key stays outside the repository at `/tmp/week3-tls-lab/server.key` with file mode `600`.
+
 ## API Security Tests
 
 | Test ID | Test | Expected Result | Actual Result | Status |
